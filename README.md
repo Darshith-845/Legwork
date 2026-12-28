@@ -120,7 +120,31 @@ Python, FastAPI, WebSockets and Gemini Flash. The browser harness uses Chrome's 
 
 ## Running it
 
-Setup steps will be added with the first runnable feature, the browser harness.
+You need [uv](https://docs.astral.sh/uv/) and Google Chrome. uv installs Python 3.11 or newer if you don't have it.
+
+Install:
+
+```bash
+uv sync
+```
+
+Run, then open <http://127.0.0.1:8000> in Chrome and press **Start call**:
+
+```bash
+uv run uvicorn legwork.app:app
+```
+
+Test:
+
+```bash
+uv run pytest
+```
+
+- Wear headphones. Otherwise the microphone hears Legwork and Legwork interrupts itself.
+- The language is `en-US`. For Indian English, open <http://127.0.0.1:8000/?lang=en-IN>.
+- Chrome may send microphone audio to a web service to recognize speech.
+- Without a microphone, type in the text box instead.
+- Say or type "long reply" to get time to interrupt, and "goodbye" to have Legwork end the call.
 
 ## License
 
