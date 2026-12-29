@@ -151,16 +151,30 @@ def resolve(timing: Timing, said_at: datetime, now: datetime) -> When | None:
     return _window(day, part, after, before, now) if day else None
 
 
+def slot_time(day: Day, clock: ClockTime, said_at: datetime, asked: When) -> datetime | None:
+    """When a plumber can come. No day said means the day the caller asked for. None if the day is unusable."""
+    if day == "none" or day == WEEKDAYS[asked.day.weekday()]:
+        on = asked.day
+    elif day in ("date", "as_soon_as_possible"):  # shortcut: no day of the month. Add it if a plumber gives one.
+        return None
+    else:
+        on = said_at.date() + _days_ahead(day, said_at.date())
+    midnight = datetime(on.year, on.month, on.day, tzinfo=said_at.tzinfo)
+    return midnight + timedelta(minutes=_settle(clock, "none", is_end=False))
+
+
 def _date(timing: Timing, said_on: date) -> date | None:
     if timing.day == "none":
         return None
     if timing.day == "date":
         return _explicit_date(timing, said_on)
-    if timing.day in WEEKDAYS:
-        ahead = (WEEKDAYS.index(timing.day) - said_on.weekday()) % 7 or 7
-    else:
-        ahead = {"today": 0, "tomorrow": 1, "day_after_tomorrow": 2}[timing.day]
-    return said_on + timedelta(days=ahead)
+    return said_on + _days_ahead(timing.day, said_on)
+
+
+def _days_ahead(day: Day, said_on: date) -> timedelta:
+    if day in WEEKDAYS:
+        return timedelta(days=(WEEKDAYS.index(day) - said_on.weekday()) % 7 or 7)
+    return timedelta(days={"today": 0, "tomorrow": 1, "day_after_tomorrow": 2}[day])
 
 
 def _explicit_date(timing: Timing, said_on: date) -> date | None:

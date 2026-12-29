@@ -62,6 +62,9 @@ class EchoAgent:
         for word in re.findall(r"\s*\S+\s*", answer):
             yield word
 
+    async def close(self):
+        pass
+
 
 class PausingAgent:
     """Asked to "pause", it stops part-way through its reply until the test releases it."""
@@ -86,6 +89,9 @@ class PausingAgent:
             self.stopped.set()
         yield "three "
         yield "four"
+
+    async def close(self):
+        pass
 
 
 class Client:

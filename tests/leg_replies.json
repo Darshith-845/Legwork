@@ -1,0 +1,29 @@
+{
+  "source": "recorded from gemini-3.5-flash-lite",
+  "legs": {
+    "Plumber A": {
+      "passed": true,
+      "replies": [
+        "{\n  \"kind\": \"greeting\",\n  \"repairs_digit\": null,\n  \"repairs_words\": null,\n  \"slot_day\": \"none\",\n  \"slot_time\": null,\n  \"slot_words\": null,\n  \"price\": null,\n  \"price_words\": null,\n  \"extras\": \"unsaid\",\n  \"extras_amount\": null,\n  \"extras_words\": null\n}",
+        "{\n  \"kind\": \"answer\",\n  \"repairs_digit\": null,\n  \"repairs_words\": null,\n  \"slot_day\": \"none\",\n  \"slot_time\": {\n    \"hour\": 10,\n    \"minute\": 0,\n    \"half\": \"am\"\n  },\n  \"slot_words\": \"10 AM\",\n  \"price\": 400,\n  \"price_words\": \"400 rupees\",\n  \"extras\": \"unsaid\",\n  \"extras_amount\": null,\n  \"extras_words\": null\n}",
+        "{\n  \"kind\": \"answer\",\n  \"repairs_digit\": null,\n  \"repairs_words\": null,\n  \"slot_day\": \"none\",\n  \"slot_time\": null,\n  \"slot_words\": null,\n  \"price\": null,\n  \"price_words\": null,\n  \"extras\": \"some\",\n  \"extras_amount\": 350,\n  \"extras_words\": \"visit charge of 350 rupees\"\n}"
+      ]
+    },
+    "Plumber B": {
+      "passed": true,
+      "replies": [
+        "{\"kind\": \"menu\", \"repairs_digit\": 2, \"repairs_words\": \"2\", \"slot_day\": \"none\", \"slot_time\": null, \"slot_words\": null, \"price\": null, \"price_words\": null, \"extras\": \"unsaid\", \"extras_amount\": null, \"extras_words\": null}",
+        "{\n  \"kind\": \"answer\",\n  \"repairs_digit\": null,\n  \"repairs_words\": null,\n  \"slot_day\": \"none\",\n  \"slot_time\": {\n    \"hour\": 15,\n    \"minute\": 0,\n    \"half\": \"pm\"\n  },\n  \"slot_words\": \"3 PM\",\n  \"price\": 600,\n  \"price_words\": \"600 rupees\",\n  \"extras\": \"unsaid\",\n  \"extras_amount\": null,\n  \"extras_words\": null\n}",
+        "{\"kind\": \"answer\", \"repairs_digit\": null, \"repairs_words\": null, \"slot_day\": \"none\", \"slot_time\": null, \"slot_words\": null, \"price\": null, \"price_words\": null, \"extras\": \"none\", \"extras_amount\": null, \"extras_words\": \"No, there is nothing else to pay.\"}"
+      ]
+    },
+    "Plumber C": {
+      "passed": true,
+      "replies": [
+        "{\n  \"kind\": \"hold\",\n  \"repairs_digit\": null,\n  \"repairs_words\": null,\n  \"slot_day\": \"none\",\n  \"slot_time\": null,\n  \"slot_words\": null,\n  \"price\": null,\n  \"price_words\": null,\n  \"extras\": \"unsaid\",\n  \"extras_amount\": null,\n  \"extras_words\": null\n}",
+        "{\n  \"kind\": \"answer\",\n  \"repairs_digit\": null,\n  \"repairs_words\": null,\n  \"slot_day\": \"none\",\n  \"slot_time\": {\n    \"hour\": 11,\n    \"minute\": 30,\n    \"half\": \"am\"\n  },\n  \"slot_words\": \"11:30 AM\",\n  \"price\": 500,\n  \"price_words\": \"500\",\n  \"extras\": \"unsaid\",\n  \"extras_amount\": null,\n  \"extras_words\": null\n}",
+        "{\n  \"kind\": \"answer\",\n  \"repairs_digit\": null,\n  \"repairs_words\": null,\n  \"slot_day\": \"none\",\n  \"slot_time\": null,\n  \"slot_words\": null,\n  \"price\": null,\n  \"price_words\": null,\n  \"extras\": \"none\",\n  \"extras_amount\": null,\n  \"extras_words\": \"No, nothing else to pay.\"\n}"
+      ]
+    }
+  }
+}

@@ -152,11 +152,21 @@ The tests need no key and no network. To check what the real Gemini understands,
 uv run --env-file .env python scripts/check_understanding.py
 ```
 
+To run the three demo plumbers against the real Gemini once, which takes about half a minute:
+
+```bash
+uv run --env-file .env python scripts/check_legs.py
+```
+
+Add `--save` to write the raw replies to `tests/leg_replies.json`, where a test reads them. Wait a minute between the two scripts, and between a script and a call, because they share the rate limit.
+
 - Wear headphones. Otherwise the microphone hears Legwork and Legwork interrupts itself.
 - The language is `en-US`. For Indian English, open <http://127.0.0.1:8000/?lang=en-IN>.
 - Chrome may send microphone audio to a web service to recognize speech.
 - Without a microphone, type in the text box instead.
-- Say what is wrong and when you want a plumber, for example "I need a plumber tomorrow morning for a leaking tap". Say "goodbye" to have Legwork end the call.
+- Say what is wrong and when you want a plumber, for example "I need a plumber tomorrow morning for a leaking tap". Say "yes" when Legwork asks whether to contact the demo plumbers.
+- Then say "any news?" whenever you like. Legwork gives the results of the plumbers it has finished with, and says who is still talking or has it on hold. It does not speak up by itself yet. Say "goodbye" to have Legwork end the call.
+- One full call uses about 12 Gemini requests, and the free tier allows roughly 15 a minute. Wait a minute between calls.
 - On the free tier, Google may use what you say to improve its products. Use made-up details.
 - Days and times are in `Asia/Kolkata`. Set `LEGWORK_TIMEZONE` in `.env` to change that, and `LEGWORK_MODEL` to use another model.
 

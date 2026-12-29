@@ -7,7 +7,7 @@ import pytest
 from fakes import NOW, at, reading, timing
 from pydantic import ValidationError
 
-from legwork.understanding import GeminiUnderstanding, Turn, check, gemini_client, parse
+from legwork.understanding import GeminiUnderstanding, Turn, check, gemini_client, parse, said_since
 from scripts.check_understanding import CASES, mismatches, to_turns
 
 SAVED = json.loads((Path(__file__).parent / "gemini_replies.json").read_text())
@@ -70,6 +70,24 @@ def test_phone_numbers_never_reach_the_brief(phrase, words):
 def test_problem_phrase_is_one_short_line(phrase, cleaned):
     problem = check(reading(problem=phrase, words="tap"), turns("tap"), NOW).problem
     assert problem == cleaned and len(problem or "") <= 80
+
+
+@pytest.mark.parametrize(
+    "quote, since",
+    [
+        ("leaking tap", False),
+        ("burst pipe", True),
+        ("Sink!", True),  # said before and after: the latest counts
+        ("tap and a burst", True),  # only its end came after
+        ("shall I", False),
+        ("a flood", False),
+        (None, False),
+    ],
+)
+def test_whether_a_quote_was_said_after_a_turn(quote, since):
+    read_back = Turn("legwork", "Shall I?", NOW)
+    said = [*turns("My sink and a leaking tap"), read_back, *turns("and a burst pipe under the sink")]
+    assert said_since(quote, said, read_back) == since
 
 
 GOOD = reading().model_dump()

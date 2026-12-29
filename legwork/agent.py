@@ -26,5 +26,9 @@ class Agent(Protocol):
 
     def reply(self, text: str) -> Pieces: ...
 
+    async def close(self) -> None:
+        """The call has ended. Stop anything still running for it."""
+        ...
+
 
 GREETING = "Hi, this is Legwork. What do you need?"

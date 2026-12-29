@@ -2,7 +2,7 @@
 
     uv run --env-file .env python scripts/check_understanding.py [--save]
 
-It takes a little over a minute, to stay under 15 requests a minute, and uses 15 of the day's requests.
+It takes a little over a minute, to stay under 15 requests a minute, and uses 16 of the day's requests.
 --save writes the raw replies to tests/gemini_replies.json, where a test reads them.
 
 Only made-up details belong here: Google may use what is sent on the free tier to improve its products.
@@ -69,6 +69,11 @@ CASES = [
     ),
     Case("missing day", ("My kitchen sink is blocked.",), problem=("sink",)),
     Case("missing problem", ("I need a plumber on Friday.",), start="01-01 08:00", end="01-01 20:00"),
+    Case(
+        "a trade is not a problem",
+        ("I need a water tap fixer tomorrow morning.",),
+        start="12-31 08:00", end="12-31 12:00",
+    ),
     Case("nothing yet", ("Hello, can you hear me?",), topic="unclear"),
     Case(
         "Indian English",

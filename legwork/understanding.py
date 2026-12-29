@@ -69,10 +69,10 @@ def check(reading: Reading, turns: Sequence[Turn], now: datetime) -> Facts:
 
 def _find(quote: str | None, turns: Sequence[Turn]) -> Turn | None:
     """The caller's latest turn where the quote starts. It may run on into their next one, after a pause."""
-    needle = _squash(quote or "")
+    needle = squash(quote or "")
     if not needle:
         return None
-    said = [(turn, _squash(turn.text)) for turn in turns if turn.speaker == "caller"]
+    said = [(turn, squash(turn.text)) for turn in turns if turn.speaker == "caller"]
     start = "".join(text for _, text in said).rfind(needle)
     if start < 0:
         return None
@@ -83,7 +83,19 @@ def _find(quote: str | None, turns: Sequence[Turn]) -> Turn | None:
     return None
 
 
-def _squash(text: str) -> str:
+def said_since(quote: str | None, turns: Sequence[Turn], since: Turn) -> bool:
+    """Whether any part of the caller's latest use of the quote came after the turn `since`."""
+    needle = squash(quote or "")
+    place = next(i for i, turn in enumerate(turns) if turn is since)
+    before, after = (
+        "".join(squash(turn.text) for turn in part if turn.speaker == "caller")
+        for part in (turns[:place], turns[place:])
+    )
+    start = (before + after).rfind(needle)
+    return bool(needle) and start >= 0 and start + len(needle) > len(before)
+
+
+def squash(text: str) -> str:
     return "".join(c for c in text.casefold() if c.isalnum())
 
 
@@ -119,7 +131,8 @@ Correct recognition mistakes in it.
 - problem_words is copied from the caller's turns exactly as written, mistakes included: only the few words about the \
 problem, in one unbroken piece.
 - If Legwork has already read a problem back and the caller has not changed it, use the same phrase again, word for word.
-- Asking for a plumber is not a problem in itself. If no problem was said, both are null.
+- Asking for a plumber is not a problem in itself. A person or trade, such as "a water tap fixer", is a request for a \
+plumber and not a problem either. If no problem was said, both are null.
 - Never put a name, phone number or address in either.
 
 when
@@ -154,18 +167,26 @@ class GeminiUnderstanding:
 
     async def fetch(self, turns: Sequence[Turn]) -> str | None:
         """The model's reply as it came."""
-        response = await self._client.aio.models.generate_content(
-            model=self._model,
-            # As JSON, so that a caller can't make up a turn by Legwork.
-            contents=json.dumps([{"speaker": t.speaker, "text": t.text} for t in turns], ensure_ascii=False),
-            config=types.GenerateContentConfig(
-                system_instruction=INSTRUCTION,
-                response_mime_type="application/json",
-                response_json_schema=Reading.model_json_schema(),
-                thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL),
-            ),
-        )
-        return response.text
+        said = [{"speaker": t.speaker, "text": t.text} for t in turns]
+        return await ask_gemini(self._client, self._model, INSTRUCTION, Reading, said)
+
+
+async def ask_gemini(
+    client: genai.Client, model: str, instruction: str, schema: type[BaseModel], said: list[dict[str, str]]
+) -> str | None:
+    """One request. Returns the reply as it came."""
+    response = await client.aio.models.generate_content(
+        model=model,
+        # As JSON, so that a speaker can't make up a turn by someone else.
+        contents=json.dumps(said, ensure_ascii=False),
+        config=types.GenerateContentConfig(
+            system_instruction=instruction,
+            response_mime_type="application/json",
+            response_json_schema=schema.model_json_schema(),
+            thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.MINIMAL),
+        ),
+    )
+    return response.text
 
 
 def gemini_client(api_key: str) -> genai.Client:

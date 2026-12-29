@@ -30,7 +30,10 @@ class CallSession:
                     return
                 await self._handle(event.get("text") or event.get("bytes") or "")
         finally:
-            await self.stop_speaking()
+            try:
+                await self.stop_speaking()
+            finally:
+                await self._agent.close()
 
     async def say(self, pieces: Pieces) -> None:
         """Start speaking, replacing anything still being sent. Returns without waiting for it to finish."""

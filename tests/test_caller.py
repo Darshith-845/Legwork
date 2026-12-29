@@ -4,9 +4,11 @@ import asyncio
 import logging
 
 import pytest
-from fakes import NOW, Clock, FakeUnderstanding, Talk, at, reading, timing
+from fakes import NOW, Clock, FakeFanOut, FakeUnderstanding, Talk, at, reading, run_fast, timing
+from test_news import leg
 
-from legwork.caller import ALREADY_CONFIRMED, APOLOGY, CONFIRMED, GOODBYE, HOLDING, Question
+from legwork.agent import FLUSH
+from legwork.caller import APOLOGY, CONFIRMED, GOODBYE, HOLDING, CallerAgent, Question
 from legwork.understanding import parse
 
 TAP = {"problem": "a leaking kitchen tap", "words": "kitchen tap is leaking"}
@@ -138,7 +140,8 @@ def test_after_locking():
     talk = Talk(complete(), complete(answer="yes"), complete(FRIDAY, "yes"))
     talk.say(FIRST)
     talk.say("Yes.")
-    assert talk.say("What happens now?") == ALREADY_CONFIRMED
+    talk.legs.legs = (leg("Plumber A"),)
+    assert talk.say("What happens now?") == "I'm still talking to Plumber A."
     assert talk.agent.confirmed
     assert talk.say("Make it Friday.") == READ_FRIDAY
     assert talk.agent.confirmed is None
@@ -215,3 +218,115 @@ def test_cancelling_during_the_model_call_changes_nothing_but_the_transcript():
     talk = Talk(complete(), FakeUnderstanding.HANG, complete(FRIDAY, "yes"))
     talk.say(FIRST)
     assert asyncio.run(scenario()) == [READ_FRIDAY]
+
+
+def confirmed_talk(*steps, clock=None, first=None):
+    talk = Talk(first or complete(), *steps, clock=clock)
+    talk.say(FIRST)
+    assert talk.say("Yes.") == CONFIRMED
+    talk.legs.legs = (leg("Plumber A"),)
+    return talk
+
+
+NEWS = "I'm still talking to Plumber A."
+
+
+def test_the_yes_starts_the_legs_with_only_the_problem_and_the_time():
+    talk = Talk(complete())
+    talk.say(FIRST)
+    assert talk.legs.started == []
+    talk.say("Yes.")
+    assert talk.legs.started == [("a leaking kitchen tap", talk.agent.confirmed.when)]
+
+
+@pytest.mark.parametrize("text", ["Any news?", "any update", "Any updates?", "What's happening?", "What’s happening"])
+def test_asking_for_news_never_asks_the_model(text):
+    talk = confirmed_talk()
+    assert talk.say(text) == NEWS
+    assert talk.say(text) == NEWS
+    assert len(talk.model.calls) == 1 and len(talk.legs.started) == 1
+
+
+def test_news_before_a_confirmed_brief_goes_to_the_model():
+    talk = Talk(complete(), complete())
+    talk.say(FIRST)
+    assert talk.say("Any news?") == READ_TOMORROW
+    assert len(talk.model.calls) == 2
+
+
+@pytest.mark.parametrize("failures", [0, 2])
+def test_news_after_an_unanswered_turn_goes_to_the_model(failures):
+    talk = confirmed_talk(*[OSError()] * failures, complete(FRIDAY, "yes"))
+    if failures:
+        assert talk.say("Make it Friday.") == HOLDING + APOLOGY
+        assert talk.say("Any news?") == READ_FRIDAY
+    else:
+        assert talk.say("Make it Friday.", "Any news?") == READ_FRIDAY
+
+
+def test_a_changed_brief_restarts_the_legs_only_after_the_yes():
+    talk = confirmed_talk(complete(FRIDAY, "yes"))
+    assert talk.say("Make it Friday.") == READ_FRIDAY
+    assert len(talk.legs.started) == 1
+    assert talk.say("Yes.") == CONFIRMED
+    assert [when.day.day for _, when in talk.legs.started] == [31, 1]
+
+
+def test_a_yes_to_the_same_brief_leaves_the_legs_running():
+    talk = confirmed_talk(complete(FRIDAY, "yes"), complete(answer="no"))
+    talk.say("Make it Friday.")
+    assert talk.say("No, tomorrow morning as before.") == READ_TOMORROW
+    assert talk.say("Yes.") == NEWS
+    assert talk.agent.confirmed and len(talk.legs.started) == 1
+
+
+def test_a_misread_turn_does_not_restart_the_legs():
+    talk = confirmed_talk(reading("unclear"), complete())
+    assert talk.say("Hmm.") == first(Question.DAY)  # the problem read back is kept
+    assert talk.say("Never mind.") == READ_TOMORROW
+    assert talk.say("Yes.") == NEWS
+    assert len(talk.legs.started) == 1
+
+
+def test_after_locking_the_other_rules_stay():
+    talk = confirmed_talk(reading("other"), complete(answer="no"))
+    assert talk.say("I need an electrician.") == first(Question.NOT_PLUMBING)
+    assert talk.say("No.") == first(Question.CHANGE)
+    assert talk.say("Any news?") == NEWS
+    assert talk.say("Goodbye") == GOODBYE + "<hang up>"
+
+
+def test_news_still_comes_when_the_time_asked_for_has_passed():
+    today = complete(timing("today", "tomorrow", part="morning"))
+    talk = confirmed_talk(today, clock=Clock(at(30, 11)), first=today)
+    talk.clock.now = at(30, 13)
+    assert talk.say("So what did they say?") == NEWS
+    assert talk.say("Any news?") == NEWS
+
+
+def test_a_burst_pipe_is_still_a_new_brief():
+    burst = reading(problem="a burst pipe", words="burst pipe", when=TOMORROW, answer="yes")
+    talk = confirmed_talk(burst)
+    assert talk.say("Actually, it's a burst pipe.") == f"You need a plumber tomorrow morning for a burst pipe. {SHALL_I}"
+    assert talk.agent.confirmed is None and len(talk.legs.started) == 1
+    assert talk.say("Yes.") == CONFIRMED
+    assert [problem for problem, _ in talk.legs.started] == ["a leaking kitchen tap", "a burst pipe"]
+
+
+def test_a_new_day_keeps_the_problem_that_was_read_back():
+    reworded = reading(problem="a tap", words="kitchen tap", when=FRIDAY, answer="no")
+    talk = Talk(complete(), reworded)
+    talk.say(FIRST)
+    assert talk.say("No, Friday.") == READ_FRIDAY
+
+
+def test_the_first_attempt_gets_4_seconds_and_the_second_8():
+    async def scenario():
+        agent = CallerAgent(FakeUnderstanding(HANG, HANG), Clock(), FakeFanOut())
+        clock = asyncio.get_running_loop().time
+        return [(piece, clock()) async for piece in agent.reply(FIRST)]
+
+    HANG = FakeUnderstanding.HANG
+    pieces = run_fast(scenario())
+    assert [piece for piece, _ in pieces] == [HOLDING, FLUSH, APOLOGY]
+    assert [time for _, time in pieces] == pytest.approx([4, 4, 12])

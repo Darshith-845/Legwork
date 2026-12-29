@@ -13,6 +13,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .agent import Agent
 from .caller import CallerAgent
+from .legs import FanOut
+from .listening import GeminiListening, Limiter
 from .session import CallSession
 from .understanding import DEFAULT_MODEL, GeminiUnderstanding, gemini_client
 
@@ -64,7 +66,13 @@ async def _gemini_agents(app: FastAPI) -> AsyncIterator[None]:
     settings = read_settings()
     client = gemini_client(settings.api_key)
     understanding = GeminiUnderstanding(client, settings.model)
-    app.state.make_agent = lambda: CallerAgent(understanding, lambda: datetime.now(settings.timezone))
+    listening = GeminiListening(client, settings.model)
+    limiter = Limiter()  # one for the whole server
+
+    def now() -> datetime:
+        return datetime.now(settings.timezone)
+
+    app.state.make_agent = lambda: CallerAgent(understanding, now, FanOut(listening, limiter, now))
     try:
         yield
     finally:

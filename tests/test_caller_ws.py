@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 import pytest
-from fakes import NOW, FakeUnderstanding, reading, timing
+from fakes import NOW, FakeFanOut, FakeUnderstanding, reading, timing
 from test_caller import FIRST, FRIDAY, READ_FRIDAY, READ_TOMORROW, complete
 from test_ws import dial, prompt, run
 
@@ -21,7 +21,7 @@ HANG = FakeUnderstanding.HANG
 def app_with(*models, timeout=5):
     """The first call gets the first model, and so on."""
     waiting = list(models)
-    return create_app(lambda: CallerAgent(waiting.pop(0), lambda: NOW, timeout))
+    return create_app(lambda: CallerAgent(waiting.pop(0), lambda: NOW, FakeFanOut(), timeout, timeout))
 
 
 def test_a_whole_call():
