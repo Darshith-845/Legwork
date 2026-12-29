@@ -7,7 +7,7 @@ from contextlib import aclosing
 from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
-from .agent import HANG_UP, Agent, Pieces
+from .agent import FLUSH, HANG_UP, Agent, Pieces
 from .messages import End, Error, Interrupt, Prompt, Setup, Text, parse_incoming
 
 log = logging.getLogger("uvicorn.error.legwork")  # a child of uvicorn's logger, so it reaches the console
@@ -82,7 +82,7 @@ class CallSession:
                             break
                         if held is not None:
                             await self._send(Text(token=held, last=False))
-                        held = piece
+                        held = None if piece is FLUSH else piece
                 except WebSocketDisconnect:
                     raise
                 except Exception:

@@ -45,7 +45,7 @@ flowchart TB
         BizC["Puts you on hold"]
     end
 
-    Gemini["Gemini Flash"]
+    Gemini["Gemini Flash-Lite"]
 
     Browser <--> WS
     Relay <-.->|"when Twilio is connected"| WS
@@ -116,7 +116,7 @@ No numbers yet. The eval harness will report task success rate, p50 and p95 resp
 
 ## Stack
 
-Python, FastAPI, WebSockets and Gemini Flash. The browser harness uses Chrome's built-in speech recognition and synthesis.
+Python, FastAPI, WebSockets and Gemini Flash-Lite. The browser harness uses Chrome's built-in speech recognition and synthesis.
 
 ## Running it
 
@@ -128,10 +128,16 @@ Install:
 uv sync
 ```
 
+Get a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey). The free tier is enough. Then create `.env` and put the key in it as `GEMINI_API_KEY`:
+
+```bash
+cp .env.example .env
+```
+
 Run, then open <http://127.0.0.1:8000> in Chrome and press **Start call**:
 
 ```bash
-uv run uvicorn legwork.app:app
+uv run --env-file .env uvicorn legwork.app:app
 ```
 
 Test:
@@ -140,11 +146,19 @@ Test:
 uv run pytest
 ```
 
+The tests need no key and no network. To check what the real Gemini understands, which takes about a minute:
+
+```bash
+uv run --env-file .env python scripts/check_understanding.py
+```
+
 - Wear headphones. Otherwise the microphone hears Legwork and Legwork interrupts itself.
 - The language is `en-US`. For Indian English, open <http://127.0.0.1:8000/?lang=en-IN>.
 - Chrome may send microphone audio to a web service to recognize speech.
 - Without a microphone, type in the text box instead.
-- Say or type "long reply" to get time to interrupt, and "goodbye" to have Legwork end the call.
+- Say what is wrong and when you want a plumber, for example "I need a plumber tomorrow morning for a leaking tap". Say "goodbye" to have Legwork end the call.
+- On the free tier, Google may use what you say to improve its products. Use made-up details.
+- Days and times are in `Asia/Kolkata`. Set `LEGWORK_TIMEZONE` in `.env` to change that, and `LEGWORK_MODEL` to use another model.
 
 ## License
 

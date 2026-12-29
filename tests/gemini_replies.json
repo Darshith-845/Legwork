@@ -1,0 +1,55 @@
+{
+  "source": "recorded from gemini-3.5-flash-lite",
+  "replies": [
+    {
+      "name": "complete first sentence",
+      "passed": true,
+      "raw": "{\n  \"topic\": \"plumbing\",\n  \"problem_words\": \"leaking tap\",\n  \"problem\": \"a leaking tap\",\n  \"when\": {\n    \"day\": \"tomorrow\",\n    \"day_words\": \"tomorrow\",\n    \"day_of_month\": null,\n    \"month\": null,\n    \"year\": null,\n    \"part\": \"morning\",\n    \"after\": null,\n    \"before\": null\n  },\n  \"answer\": \"none\"\n}"
+    },
+    {
+      "name": "missing day",
+      "passed": true,
+      "raw": "{\n  \"topic\": \"plumbing\",\n  \"problem_words\": \"kitchen sink is blocked\",\n  \"problem\": \"a blocked kitchen sink\",\n  \"when\": {\n    \"day\": \"none\",\n    \"day_words\": null,\n    \"day_of_month\": null,\n    \"month\": null,\n    \"year\": null,\n    \"part\": \"none\",\n    \"after\": null,\n    \"before\": null\n  },\n  \"answer\": \"none\"\n}"
+    },
+    {
+      "name": "nothing yet",
+      "passed": true,
+      "raw": "{\n  \"topic\": \"unclear\",\n  \"problem_words\": null,\n  \"problem\": null,\n  \"when\": {\n    \"day\": \"none\",\n    \"day_words\": null,\n    \"day_of_month\": null,\n    \"month\": null,\n    \"year\": null,\n    \"part\": \"none\",\n    \"after\": null,\n    \"before\": null\n  },\n  \"answer\": \"none\"\n}"
+    },
+    {
+      "name": "leaking tab",
+      "passed": true,
+      "raw": "{\n  \"topic\": \"plumbing\",\n  \"problem_words\": \"kitchen tab is leaking\",\n  \"problem\": \"a leaking kitchen tap\",\n  \"when\": {\n    \"day\": \"day_after_tomorrow\",\n    \"day_words\": \"day after tomorrow\",\n    \"day_of_month\": null,\n    \"month\": null,\n    \"year\": null,\n    \"part\": \"none\",\n    \"after\": null,\n    \"before\": null\n  },\n  \"answer\": \"none\"\n}"
+    },
+    {
+      "name": "yes in other words",
+      "passed": true,
+      "raw": "{\n  \"topic\": \"plumbing\",\n  \"problem_words\": \"kitchen tap is leaking\",\n  \"problem\": \"a leaking kitchen tap\",\n  \"when\": {\n    \"day\": \"tomorrow\",\n    \"day_words\": \"tomorrow\",\n    \"day_of_month\": null,\n    \"month\": null,\n    \"year\": null,\n    \"part\": \"morning\",\n    \"after\": null,\n    \"before\": null\n  },\n  \"answer\": \"yes\"\n}"
+    },
+    {
+      "name": "electrician",
+      "passed": true,
+      "raw": "{\n  \"topic\": \"other\",\n  \"problem_words\": null,\n  \"problem\": null,\n  \"when\": {\n    \"day\": \"none\",\n    \"day_words\": null,\n    \"day_of_month\": null,\n    \"month\": null,\n    \"year\": null,\n    \"part\": \"none\",\n    \"after\": null,\n    \"before\": null\n  },\n  \"answer\": \"none\"\n}"
+    },
+    {
+      "name": "electrician, then plumbing",
+      "passed": true,
+      "raw": "{\"topic\": \"plumbing\", \"problem_words\": \"toilet is not flushing\", \"problem\": \"a toilet that is not flushing\", \"when\": {\"day\": \"date\", \"day_words\": \"5th January\", \"day_of_month\": 5, \"month\": 1, \"year\": null, \"part\": \"none\", \"after\": null, \"before\": null}, \"answer\": \"none\"}"
+    },
+    {
+      "name": "sometime this week",
+      "passed": true,
+      "raw": "{\n  \"topic\": \"plumbing\",\n  \"problem_words\": \"bathroom drain is clogged\",\n  \"problem\": \"a clogged bathroom drain\",\n  \"when\": {\n    \"day\": \"none\",\n    \"day_words\": null,\n    \"day_of_month\": null,\n    \"month\": null,\n    \"year\": null,\n    \"part\": \"none\",\n    \"after\": null,\n    \"before\": null\n  },\n  \"answer\": \"none\"\n}"
+    },
+    {
+      "name": "name and number",
+      "passed": true,
+      "raw": "{\n  \"topic\": \"plumbing\",\n  \"problem_words\": \"water leaking under the sink\",\n  \"problem\": \"a water leak under the sink\",\n  \"when\": {\n    \"day\": \"tomorrow\",\n    \"day_words\": \"tomorrow\",\n    \"day_of_month\": null,\n    \"month\": null,\n    \"year\": null,\n    \"part\": \"none\",\n    \"after\": null,\n    \"before\": {\n      \"hour\": 12,\n      \"minute\": 0,\n      \"half\": \"unsaid\"\n    }\n  },\n  \"answer\": \"none\"\n}"
+    },
+    {
+      "name": "one sentence in pieces",
+      "passed": true,
+      "raw": "{\n  \"topic\": \"plumbing\",\n  \"problem_words\": \"leaking\",\n  \"problem\": \"a leaking flush tank\",\n  \"when\": {\n    \"day\": \"saturday\",\n    \"day_words\": \"Saturday\",\n    \"day_of_month\": null,\n    \"month\": null,\n    \"year\": null,\n    \"part\": \"none\",\n    \"after\": {\n      \"hour\": 10,\n      \"minute\": 0,\n      \"half\": \"unsaid\"\n    },\n    \"before\": {\n      \"hour\": 2,\n      \"minute\": 0,\n      \"half\": \"unsaid\"\n    }\n  },\n  \"answer\": \"none\"\n}"
+    }
+  ]
+}

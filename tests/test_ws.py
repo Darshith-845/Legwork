@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import re
 import urllib.request
 from contextlib import asynccontextmanager
 
@@ -10,7 +11,7 @@ import pytest
 import uvicorn
 from websockets.asyncio.client import connect
 
-from legwork.agent import GREETING, LONG_REPLY
+from legwork.agent import GREETING, HANG_UP
 from legwork.app import create_app
 
 SETUP = {
@@ -33,6 +34,33 @@ INTERRUPT = {"type": "interrupt", "utteranceUntilInterrupt": "You said I need", 
 
 def prompt(text, last=True):
     return {"type": "prompt", "voicePrompt": text, "lang": "en-US", "last": last}
+
+
+LONG_REPLY = (
+    "This is a long reply, so you have time to interrupt me. "
+    "I will keep talking about nothing in particular. "
+    "Imagine that three plumbers have just called back. "
+    "The first can come at 10.30 tomorrow and charges by the hour. "
+    "The second is cheaper, but only works in the afternoon. "
+    "The third put me on hold and played some cheerful music. "
+    "If you are still listening, you are very patient. "
+    "That was the last sentence, so now it is your turn."
+)
+
+
+class EchoAgent:
+    async def greet(self):
+        yield GREETING
+
+    async def reply(self, text):
+        phrase = " ".join(re.sub(r"[^\w\s]", "", text).casefold().split())
+        if phrase == "goodbye":
+            yield "Goodbye."
+            yield HANG_UP
+            return
+        answer = LONG_REPLY if phrase == "long reply" else f"You said: {text}"
+        for word in re.findall(r"\s*\S+\s*", answer):
+            yield word
 
 
 class PausingAgent:
@@ -124,7 +152,7 @@ def test_page_and_javascript_are_served():
         kind, script = await asyncio.to_thread(get, "/static/harness.js")
         assert "javascript" in kind and "startCall" in script
 
-    run(scenario, create_app())
+    run(scenario, create_app(EchoAgent))
 
 
 def test_setup_produces_the_greeting():
@@ -135,7 +163,7 @@ def test_setup_produces_the_greeting():
             await caller.send(prompt("hi"))
             assert "".join(await caller.reply()) == "You said: hi"
 
-    run(scenario, create_app())
+    run(scenario, create_app(EchoAgent))
 
 
 REQUIRED_SETUP = {key: SETUP[key] for key in ("type", "sessionId", "callSid")}
@@ -152,7 +180,7 @@ def test_setup_needs_only_three_fields(setup):
             await caller.send(setup)
             assert "".join(await caller.reply()) == GREETING
 
-    run(scenario, create_app())
+    run(scenario, create_app(EchoAgent))
 
 
 def test_prompt_is_echoed_in_pieces():
@@ -168,7 +196,7 @@ def test_prompt_is_echoed_in_pieces():
             await caller.send(prompt("Long reply!"))
             assert "".join(await caller.reply()) == LONG_REPLY
 
-    run(scenario, create_app())
+    run(scenario, create_app(EchoAgent))
 
 
 def test_interrupt_stops_the_reply():
@@ -202,7 +230,7 @@ def test_interrupt_after_sending_finished_is_stored():
             [session] = app.state.sessions
             assert [i.model_dump() for i in session.interrupts] == [INTERRUPT]
 
-    app = create_app()
+    app = create_app(EchoAgent)
     run(scenario, app)
 
 
@@ -246,7 +274,7 @@ def test_bad_message_leaves_the_call_usable(bad, caplog):
             await caller.send(prompt("hi"))
             assert "".join(await caller.reply()) == "You said: hi"
 
-    run(scenario, create_app())
+    run(scenario, create_app(EchoAgent))
     assert caplog.text.count("Ignored a bad message") == 2
 
 
@@ -256,7 +284,7 @@ def test_prompt_before_setup_leaves_the_call_usable(caplog):
             await caller.send(prompt("too early"))
             assert "".join(await caller.start()) == GREETING
 
-    run(scenario, create_app())
+    run(scenario, create_app(EchoAgent))
     assert "Ignored a prompt before setup" in caplog.text
 
 
@@ -268,7 +296,7 @@ def test_reported_error_is_logged(caplog):
             await caller.send(prompt("hi"))
             assert "".join(await caller.reply()) == "You said: hi"
 
-    run(scenario, create_app())
+    run(scenario, create_app(EchoAgent))
     assert "the page is unhappy" in caplog.text
 
 
@@ -280,7 +308,7 @@ def test_goodbye_ends_the_call():
             assert "".join(await caller.reply()) == "Goodbye."
             assert await caller.receive() == {"type": "end"}
 
-    run(scenario, create_app())
+    run(scenario, create_app(EchoAgent))
 
 
 def test_hanging_up_cleans_up(caplog):
